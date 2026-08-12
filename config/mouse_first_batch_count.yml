@@ -1,0 +1,39 @@
+version: 1
+analysis_id: "mouse_first_batch_count"
+input:
+  counts: "results/mouse_first_batch_quant/gene_counts_length_scaled.tsv"
+  expected_counts: "results/mouse_first_batch_quant/gene_expected_counts.tsv"
+  tpm: "results/mouse_first_batch_quant/gene_tpm.tsv"
+  metadata: "data/manifests/mouse_first_batch_fastq_manifest.tsv"
+  previous_expression: "genes.expression (1).xls"
+  previous_de: "results/mouse_tpm_exploratory/de_BCAS_Acr_vs_Sham.tsv"
+  previous_pathway_robustness: "results/mouse_tpm_exploratory/pathway_robustness.tsv"
+  supplier_de: "Sham-vs-BCAS-Acr.all.annot.xls (2)(1).xls"
+output_dir: "results/mouse_first_batch_count"
+model:
+  primary_contrast: "BCAS_Acr_vs_Sham"
+  run_adjusted_sensitivity: true
+pathway:
+  min_size: 10
+  max_size: 500
+  fgsea_eps: 1.0e-10
+  fgsea_seed: 20260801
+  camera_inter_gene_cor: 0.01
+  collections:
+    hallmark:
+      path: "data/reference/gene_sets/hallmark_mouse_2026.1.gmt"
+    reactome:
+      path: "data/reference/gene_sets/reactome_mouse_2026.1.gmt"
+    go_bp:
+      path: "data/reference/gene_sets/go_bp_mouse_2026.1.gmt"
+    go_cc:
+      path: "data/reference/gene_sets/go_cc_mouse_2026.1.gmt"
+    go_mf:
+      path: "data/reference/gene_sets/go_mf_mouse_2026.1.gmt"
+    kegg_medicus:
+      path: "data/reference/gene_sets/kegg_medicus_mouse_ensembl116.gmt"
+    kegg_legacy:
+      path: "data/reference/gene_sets/kegg_legacy_mouse_ensembl116.gmt"
+    acrolein_exploratory:
+      path: "data/reference/gene_sets/acrolein_exploratory_mouse_v1.gmt"
+      min_size: 5

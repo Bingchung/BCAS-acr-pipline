@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "如使用本仓库，请引用配套论文和本软件。"
+title: "BCAS + acrolein 小鼠模型 RNA-seq 分析"
+type: software
+authors:
+  - family-names: "Wei"
+    given-names: "Cailv"
+  - family-names: "Zhong"
+    given-names: "Xubing"
+  - family-names: "Wang"
+    given-names: "Wan"
+  - family-names: "Pi"
+    given-names: "Rongbiao"
+version: 0.1.0-pre
+date-released: 2026-08-12
+license: MIT
+repository-code: "https://github.com/Bingchung/BCAS-acr-pipline"
+preferred-citation:
+  type: article
+  title: "Combined chronic cerebral hypoperfusion and acrolein exposure induces Alzheimer's disease-like pathology and time-dependent inflammatory reprogramming in mice"
+  authors:
+    - family-names: "Wei"
+      given-names: "Cailv"
+    - family-names: "Zhong"
+      given-names: "Xubing"
+    - family-names: "Pi"
+      given-names: "Rongbiao"
+  year: 2026
+

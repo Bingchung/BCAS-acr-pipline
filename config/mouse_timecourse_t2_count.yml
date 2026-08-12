@@ -1,0 +1,34 @@
+version: 1
+analysis_id: "mouse_timecourse_t2_count"
+input:
+  counts: "results/mouse_timecourse_t2_quant/gene_counts_length_scaled.tsv"
+  metadata: "results/mouse_timecourse_t2_quant/sample_manifest.tsv"
+output_dir: "results/mouse_timecourse_t2_count"
+model:
+  primary_contrast: "BA2_vs_Sham2"
+  robust_dispersion: true
+  robust_qlfit: true
+pathway:
+  min_size: 10
+  max_size: 500
+  fgsea_eps: 1.0e-10
+  fgsea_seed: 20260806
+  camera_inter_gene_cor: 0.01
+  collections:
+    hallmark:
+      path: "data/reference/gene_sets/hallmark_mouse_2026.1.gmt"
+    reactome:
+      path: "data/reference/gene_sets/reactome_mouse_2026.1.gmt"
+    go_bp:
+      path: "data/reference/gene_sets/go_bp_mouse_2026.1.gmt"
+    go_cc:
+      path: "data/reference/gene_sets/go_cc_mouse_2026.1.gmt"
+    go_mf:
+      path: "data/reference/gene_sets/go_mf_mouse_2026.1.gmt"
+    kegg_medicus:
+      path: "data/reference/gene_sets/kegg_medicus_mouse_ensembl116.gmt"
+    kegg_legacy:
+      path: "data/reference/gene_sets/kegg_legacy_mouse_ensembl116.gmt"
+    acrolein_exploratory:
+      path: "data/reference/gene_sets/acrolein_exploratory_mouse_v1.gmt"
+      min_size: 5

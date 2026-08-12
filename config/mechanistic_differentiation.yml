@@ -1,0 +1,124 @@
+# 机制分化分析（Phase 3-12）冻结配置
+# 原则：所有 pathway selection 规则、human support 阈值、机制类别规则先在此定义，
+#       再产生主图；禁止在看结果后修改阈值（分析纪律 #9）。
+version: 1
+frozen_on: "2026-08-09"
+
+# 主方法：count 主线（纪律 #2/#3）
+count_method:
+  description: "Salmon / tximport lengthScaledTPM count -> edgeR QLF -> statistic = sign(logFC) * sqrt(F) -> fgseaMultilevel"
+  primary_contrast: "BCAS_Acr_vs_Sham"
+  fgsea:
+    min_size: 3
+    max_size: 5000
+    eps: 1.0e-10
+    seed_T1: 20260803
+    seed_T2: 20260804
+    seed_factorial: 20260809
+  tpm_role: "sensitivity_support_only"
+
+# 轴与内部子通路来源
+axes:
+  manifest: "data/reference/gene_sets/sad_mechanism_axes_manifest.tsv"
+  gmt_mouse: "data/reference/gene_sets/sad_mechanism_axes_mouse.gmt"
+  internal_pathway_comparison: "results/count_axis_comparison/axis_internal_pathway_comparison.tsv"
+  axis_fgsea_count: "results/count_axis_comparison/count_axis_fgsea.tsv"
+  axis_level_comparison: "results/count_axis_comparison/axis_level_comparison.tsv"
+  internal_pathway_summary: "results/count_axis_comparison/axis_internal_pathway_summary.tsv"
+  confirmed_axes: [
+    "SAD_GLIAL_INNATE_IMMUNITY",
+    "SAD_LYSOSOME_AUTOPHAGY",
+    "SAD_VASCULAR_BBB_HYPOXIA",
+    "SAD_ROS_GSH_FERROPTOSIS",
+    "SAD_LIPID_HOMEOSTASIS",
+    "SAD_SYNAPTIC_PLASTICITY",
+    "SAD_MITOCHONDRIAL_ENERGY"
+  ]
+
+# T1 四组 factorial（Phase 4）
+t1_factorial:
+  gene_de: "results/mouse_first_batch_count/de_all_contrasts.tsv"
+  contrasts:
+    - id: "BCAS_Acr_vs_Sham"
+      role: "joint"
+    - id: "BCAS_vs_Sham"
+      role: "BCAS_main"
+    - id: "Acr_vs_Sham"
+      role: "Acr_main"
+    - id: "Interaction"
+      role: "interaction"
+    - id: "BCAS_Acr_vs_BCAS"
+      role: "acr_add_on"
+    - id: "BCAS_Acr_vs_Acr"
+      role: "bcas_add_on"
+
+# 代表性子通路选择规则（Phase 3.2，满足任一即可候选）
+representative_pathway_rules:
+  rules:
+    - "count_fdr_lt_0.05_T1_or_T2"
+    - "T1_T2_significant_opposite_direction"
+    - "axis_significant_and_leading_internal_pathway"
+    - "count_and_tpm_both_sig_same_direction"
+    - "required_to_cover_axis_internal_structure"
+  target_n_per_axis: [4, 7]
+  target_n_total: [30, 45]
+
+# 去冗余（Phase 3.2）
+redundancy:
+  example: "HALLMARK/GOBP/KEGG 的 OXIDATIVE_PHOSPHORYLATION 归为同一 redundancy cluster，主图保留一个 representative"
+  keep_supplement: true
+
+# Human SAD 支持分级（Phase 7.2，阈值在看结果前固定）
+human_support_tiers:
+  A: ">=2 个独立人类数据集 FDR 同向，或强海马支持 + 独立队列方向一致"
+  B: "方向总体一致但显著性有限"
+  C: "混合/不稳定"
+  contradiction: "多个人类数据集稳定反向"
+  not_evaluable: "可评估数据集不足"
+
+# 机制类别（Phase 10）
+mechanism_classes:
+  shared_ad_core: "BA 强 + 多个遗传 model family 同向 + human 支持"
+  inherited_single_hit: "BCAS 或 Acr 单因素足以解释联合组"
+  multi_hit_emergent: "BA 强 + interaction 强/显著 + 单因素不足 + human >= B"
+  ba_enriched_genetic_underrepresented_human_supported: "BA relative prominence 高 + 遗传模型弱 + human 方向支持"
+  t1_systemic_metabolic_companion: "T1 脑通路强 + T1 16S annotation 存在"
+  t2_convergent_immune_bioenergetic: "T2 immune 强 + 线粒体抑制 + 遗传/human 支持"
+  model_specific_human_unsupported: "BA 强但 human 无支持或反向"
+
+# T1 16S annotation（Phase 8）
+ann16s:
+  evidence_table: "results/mechanistic_differentiation/01_16s_figure_evidence/16s_figure_evidence.tsv"
+  brain_mapping: "results/mechanistic_differentiation/01_16s_figure_evidence/16s_brain_concept_mapping.tsv"
+  annotation_strip_levels: ["metabolic_support", "inflammatory_dysbiosis_context", "none"]
+  forbidden: ["不计算 16S p 与 brain NES 相关", "不从 T1 16S 推断 T2 gut 状态", "不画 gut->T2 immune 实线因果"]
+
+# 机制分类判定（Phase 10，看结果前固定顺序与阈值）
+classification:
+  fdr_threshold: 0.05
+  genetic_percentile_threshold: 0.75
+  priority:
+    - "multi_hit_emergent"
+    - "emergent_model_specific"
+    - "shared_ad_core"
+    - "t2_convergent_immune_bioenergetic"
+    - "ba_enriched_genetic_underrepresented_human_supported"
+    - "inherited_single_hit"
+    - "t1_systemic_metabolic_companion"
+    - "projection_insufficient"
+    - "model_specific_human_unsupported"
+    - "supplement_only"
+
+# 优先级评分权重（Phase 15）
+priority_weights:
+  interaction_fdr_sig: 3
+  ba_T1_fdr_sig: 2
+  ba_T2_fdr_sig: 2
+  human_tier_A: 2
+  human_tier_B: 1
+  genetic_percentile_ge_0.75: 1
+  t1_16s_metabolic_support: 1
+
+# 输出目录
+outputs:
+  root: "results/mechanistic_differentiation"

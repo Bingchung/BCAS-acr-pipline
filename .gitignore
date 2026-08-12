@@ -1,0 +1,13 @@
+.Rhistory
+.RData
+.Rproj.user/
+figures/reproduced/
+data/raw/
+data/intermediate/
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+__pycache__/
+.pytest_cache/
+
